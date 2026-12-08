@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - SecureLab Records{% endblock %}
+
+{% block nav_links %}
+    <a href="{{ url_for('student_upload') }}">Upload Record</a>
+    <a href="{{ url_for('student_search') }}">Search Records</a>
+{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h1>Student Dashboard</h1>
+            <p class="subtitle">Welcome, <strong>{{ current_user.full_name }}</strong> (<code>{{ current_user.username }}</code>)</p>
+        </div>
+        <div class="action-row">
+            <a class="btn btn-primary" href="{{ url_for('student_upload') }}">Upload Lab Record</a>
+            <a class="btn btn-secondary" href="{{ url_for('student_search') }}">Search</a>
+        </div>
+    </div>
+
+    {% if records %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>File</th>
+                <th>Uploaded</th>
+                <th>Marks</th>
+                <th>Remarks</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for rec in records %}
+            <tr>
+                <td>{{ rec.id }}</td>
+                <td>{{ rec.title }}</td>
+                <td><code>{{ rec.original_name }}</code></td>
+                <td>{{ rec.uploaded_at }}</td>
+                <td>{{ rec.marks if rec.marks is not none else "Pending" }}</td>
+                <td>
+                    {% if rec.remarks %}
+                        {% if security_level == 'low' %}
+                            {# INTENTIONAL VULNERABILITY (LOW MODE ONLY): Stored XSS via |safe #}
+                            {{ rec.remarks|safe }}
+                        {% else %}
+                            {{ rec.remarks }}
+                        {% endif %}
+                    {% else %}
+                        <span class="muted-note">&mdash;</span>
+                    {% endif %}
+                </td>
+                <td><a href="{{ url_for('view_record', record_id=rec.id) }}">View</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted-note">No lab records uploaded yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

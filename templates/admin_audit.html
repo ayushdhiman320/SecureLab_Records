@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Log - SecureLab Records{% endblock %}
+
+{% block nav_links %}
+    <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+    <a href="{{ url_for('admin_users') }}">Users</a>
+    <a href="{{ url_for('admin_assignments') }}">Assignments</a>
+{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Security Audit Log (HIGH Mode)</h1>
+    <p class="subtitle">Events recorded in <code>lab_high.db</code> and <code>logs/audit.log</code>.</p>
+
+    <div class="action-row" style="margin-bottom: 1rem;">
+        <span class="badge badge-low">Access Denied Events: {{ denied_count }}</span>
+        <span class="badge badge-low">Failed Login Events: {{ failed_login_count }}</span>
+    </div>
+
+    <form method="get" action="{{ url_for('admin_audit') }}" class="search-bar">
+        <select name="action">
+            <option value="">All Actions</option>
+            {% for act in action_types %}
+                <option value="{{ act }}" {% if selected_action == act %}selected{% endif %}>{{ act }}</option>
+            {% endfor %}
+        </select>
+        <input type="text" name="username" value="{{ selected_username }}" placeholder="Filter by username...">
+        <input type="date" name="date" value="{{ selected_date }}">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a class="btn btn-secondary" href="{{ url_for('admin_audit') }}">Reset</a>
+    </form>
+
+    {% if logs %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Timestamp</th>
+                <th>User</th>
+                <th>Action</th>
+                <th>IP</th>
+                <th>Detail</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in logs %}
+            <tr>
+                <td>{{ entry.id }}</td>
+                <td>{{ entry.timestamp }}</td>
+                <td><code>{{ entry.username }}</code></td>
+                <td><strong>{{ entry.action }}</strong></td>
+                <td><code>{{ entry.ip }}</code></td>
+                <td>{{ entry.detail }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted-note">No audit events match the selected filters.</p>
+    {% endif %}
+</section>
+{% endblock %}

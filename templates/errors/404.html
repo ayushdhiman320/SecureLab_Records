@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}404 Not Found - SecureLab Records{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+    <h1>404 &mdash; Page Not Found</h1>
+    <p class="subtitle">The requested page or record could not be found.</p>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Return Home</a>
+</section>
+{% endblock %}

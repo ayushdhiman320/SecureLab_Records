@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Lab Record - SecureLab Records{% endblock %}
+
+{% block nav_links %}
+    <a href="{{ url_for('student_dashboard') }}">My Records</a>
+    <a href="{{ url_for('student_search') }}">Search Records</a>
+{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+    <h1>Upload Lab Record</h1>
+    <p class="subtitle">
+        {% if security_level == 'low' %}
+            LOW mode: No extension or size checks; original filename is used directly.
+        {% else %}
+            HIGH mode: Allowed types <code>.pdf</code>, <code>.txt</code>, <code>.png</code> (max 2 MB).
+        {% endif %}
+    </p>
+
+    <form method="post" enctype="multipart/form-data" class="form-stack">
+        {% if security_level == 'high' %}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% endif %}
+
+        <div class="form-group">
+            <label for="title">Lab Title</label>
+            <input id="title" name="title" type="text" required placeholder="e.g. Lab 03: Input Validation">
+        </div>
+
+        <div class="form-group">
+            <label for="file">Record File</label>
+            <input id="file" name="file" type="file" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Upload</button>
+    </form>
+</section>
+{% endblock %}

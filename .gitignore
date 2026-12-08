@@ -1,0 +1,25 @@
+# Environment and secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Runtime uploads and logs
+uploads_low/*
+!uploads_low/.gitkeep
+uploads_high/*
+!uploads_high/.gitkeep
+logs/*
+!logs/.gitkeep
+
+# Local modernization tooling runtime (not application source)
+.github/modernize/.runtime/

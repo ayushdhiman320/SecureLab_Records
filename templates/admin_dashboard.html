@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - SecureLab Records{% endblock %}
+
+{% block nav_links %}
+    <a href="{{ url_for('admin_users') }}">Users</a>
+    <a href="{{ url_for('admin_assignments') }}">Assignments</a>
+    {% if security_level == 'high' %}
+        <a href="{{ url_for('admin_audit') }}">Audit Log</a>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p class="subtitle">All student lab records across the system.</p>
+        </div>
+        <div class="action-row">
+            <a class="btn btn-primary" href="{{ url_for('admin_users') }}">Manage Users</a>
+            <a class="btn btn-secondary" href="{{ url_for('admin_assignments') }}">Manage Assignments</a>
+            {% if security_level == 'high' %}
+                <a class="btn btn-secondary" href="{{ url_for('admin_audit') }}">Audit Log</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if records %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Student</th>
+                <th>Title</th>
+                <th>File</th>
+                <th>Uploaded</th>
+                <th>Marks</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for rec in records %}
+            <tr>
+                <td>{{ rec.id }}</td>
+                <td>{{ rec.student_name }} (<code>{{ rec.student_username }}</code>)</td>
+                <td>{{ rec.title }}</td>
+                <td><code>{{ rec.original_name }}</code></td>
+                <td>{{ rec.uploaded_at }}</td>
+                <td>{{ rec.marks if rec.marks is not none else "Pending" }}</td>
+                <td><a href="{{ url_for('view_record', record_id=rec.id) }}">View</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted-note">No lab records in the database.</p>
+    {% endif %}
+</section>
+{% endblock %}

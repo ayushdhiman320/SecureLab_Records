@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Grade Record #{{ record.id }} - SecureLab Records{% endblock %}
+
+{% block nav_links %}
+    <a href="{{ url_for('faculty_dashboard') }}">Faculty Dashboard</a>
+{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+    <h1>Grade Lab Record</h1>
+    <p class="subtitle">
+        <strong>{{ record.title }}</strong> by {{ record.student_name }} (<code>{{ record.student_username }}</code>)
+    </p>
+
+    <form method="post" class="form-stack">
+        {% if security_level == 'high' %}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% endif %}
+
+        <div class="form-group">
+            <label for="marks">Marks (0–100)</label>
+            <input id="marks" name="marks" type="number" min="0" max="100" required
+                   value="{{ record.marks if record.marks is not none else '' }}">
+        </div>
+
+        <div class="form-group">
+            <label for="remarks">Remarks</label>
+            <textarea id="remarks" name="remarks" rows="3" placeholder="Enter feedback...">{{ record.remarks or '' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Grade</button>
+    </form>
+</section>
+{% endblock %}

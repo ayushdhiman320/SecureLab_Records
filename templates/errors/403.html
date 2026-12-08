@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}403 Forbidden - SecureLab Records{% endblock %}
+
+{% block content %}
+<section class="card auth-card">
+    <h1>403 &mdash; Access Denied</h1>
+    <p class="subtitle">You do not have permission to access this resource.</p>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Return Home</a>
+</section>
+{% endblock %}

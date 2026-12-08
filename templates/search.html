@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Search Records - SecureLab Records{% endblock %}
+
+{% block nav_links %}
+    <a href="{{ url_for('student_dashboard') }}">My Records</a>
+    <a href="{{ url_for('student_upload') }}">Upload Record</a>
+{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Search Lab Records</h1>
+    <form method="get" action="{{ url_for('student_search') }}" class="search-bar">
+        <input type="text" name="q" value="{{ query_text }}" placeholder="Search by title or filename...">
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    {% if query_text %}
+        <p class="subtitle">
+            Showing results for:
+            {% if security_level == 'low' %}
+                {# INTENTIONAL VULNERABILITY (LOW MODE ONLY): Reflected XSS via |safe #}
+                <strong>{{ query_text|safe }}</strong>
+            {% else %}
+                <strong>{{ query_text }}</strong>
+            {% endif %}
+        </p>
+    {% endif %}
+
+    {% if sql_error %}
+        <div class="flash flash-error">SQL Error: {{ sql_error }}</div>
+    {% endif %}
+
+    {% if results %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>File</th>
+                <th>Uploaded</th>
+                <th>Marks</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in results %}
+            <tr>
+                <td>{{ row[0] }}</td>
+                <td>{{ row[1] }}</td>
+                <td><code>{{ row[2] }}</code></td>
+                <td>{{ row[3] }}</td>
+                <td>{{ row[4] if row[4] is not none else "Pending" }}</td>
+                <td><a href="{{ url_for('view_record', record_id=row[0]) }}">View</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% elif query_text and not sql_error %}
+        <p class="muted-note">No matching records found.</p>
+    {% endif %}
+</section>
+{% endblock %}

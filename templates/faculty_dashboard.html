@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Faculty Dashboard - SecureLab Records{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>Faculty Dashboard</h1>
+    <p class="subtitle">
+        {% if security_level == 'low' %}
+            LOW mode: Broken access control &mdash; any authenticated user can view and grade records here.
+        {% else %}
+            Showing lab records for students assigned to <strong>{{ current_user.full_name }}</strong>.
+        {% endif %}
+    </p>
+
+    {% if records %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Student</th>
+                <th>Title</th>
+                <th>File</th>
+                <th>Marks</th>
+                <th>Remarks</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for rec in records %}
+            <tr>
+                <td>{{ rec.id }}</td>
+                <td>{{ rec.student_name }} (<code>{{ rec.student_username }}</code>)</td>
+                <td>{{ rec.title }}</td>
+                <td><code>{{ rec.original_name }}</code></td>
+                <td>{{ rec.marks if rec.marks is not none else "Pending" }}</td>
+                <td>
+                    {% if rec.remarks %}
+                        {% if security_level == 'low' %}
+                            {# INTENTIONAL VULNERABILITY (LOW MODE ONLY): Stored XSS via |safe #}
+                            {{ rec.remarks|safe }}
+                        {% else %}
+                            {{ rec.remarks }}
+                        {% endif %}
+                    {% else %}
+                        <span class="muted-note">&mdash;</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('view_record', record_id=rec.id) }}">View</a> |
+                    <a href="{{ url_for('faculty_grade', record_id=rec.id) }}">Grade</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted-note">No records found for your assigned students.</p>
+    {% endif %}
+</section>
+{% endblock %}

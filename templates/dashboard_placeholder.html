@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - SecureLab Records{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>{{ title }}</h1>
+    <p>Logged in as <strong>{{ current_user.full_name }}</strong> (<code>{{ current_user.username }}</code>, role: <code>{{ current_user.role }}</code>).</p>
+    <p class="muted-note">Role-specific features will be added in Phases 3 and 4.</p>
+</section>
+{% endblock %}

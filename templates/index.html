@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Mode Selection - SecureLab Records{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>SecureLab Records</h1>
+    <p class="subtitle">
+        Educational lab-record portal demonstrating common web application vulnerabilities
+        (<strong>LOW</strong>) alongside their hardened controls (<strong>HIGH</strong>).
+    </p>
+
+    <div class="status-box">
+        Active mode:
+        {% if security_level == 'low' %}
+            <span class="badge badge-low">LOW (lab_low.db)</span>
+        {% else %}
+            <span class="badge badge-high">HIGH (lab_high.db)</span>
+        {% endif %}
+    </div>
+
+    <div class="mode-grid">
+        {% if allow_low_security %}
+        <div class="mode-card mode-card-low">
+            <h2>Security: LOW</h2>
+            <p>
+                Deliberately vulnerable for local classroom demonstrations (SQLi, IDOR, XSS,
+                unrestricted upload, missing CSRF/headers, plain-text passwords).
+            </p>
+            <form method="post" action="{{ url_for('set_level', level='low') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger">
+                    Security: LOW (vulnerable, local only)
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        <div class="mode-card mode-card-high">
+            <h2>Security: HIGH</h2>
+            <p>
+                Hardened controls enabled: parameterized queries, RBAC &amp; ownership checks,
+                bcrypt + lockout, CSRF tokens, strict uploads, CSP/security headers, and audit logs.
+            </p>
+            <form method="post" action="{{ url_for('set_level', level='high') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-success">
+                    Security: HIGH (hardened)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% if not allow_low_security %}
+    <p class="muted-note">
+        LOW mode is disabled because <code>ALLOW_LOW_SECURITY=true</code> is not set in the environment.
+    </p>
+    {% else %}
+    <p class="warning-note">
+        <strong>Warning:</strong> <code>ALLOW_LOW_SECURITY=true</code> is active. Run locally only; never deploy this configuration.
+    </p>
+    {% endif %}
+</section>
+{% endblock %}

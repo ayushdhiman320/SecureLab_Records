@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Record #{{ record.id }} - SecureLab Records{% endblock %}
+
+{% block nav_links %}
+    {% if current_user.role == 'student' %}
+        <a href="{{ url_for('student_dashboard') }}">My Records</a>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h1>{{ record.title }}</h1>
+            <p class="subtitle">
+                Record #{{ record.id }} &mdash; Student: <strong>{{ record.student_name }}</strong> (<code>{{ record.student_username }}</code>)
+            </p>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('download_record', record_id=record.id) }}">Download File</a>
+    </div>
+
+    <dl class="detail-grid">
+        <dt>Original Filename</dt>
+        <dd><code>{{ record.original_name }}</code></dd>
+
+        <dt>Stored Path / Name</dt>
+        <dd>
+            <code>{{ record.filename }}</code>
+            {% if security_level == 'low' %}
+                (<a href="{{ url_for('serve_low_upload', filename=record.filename) }}">Direct URL</a>)
+            {% endif %}
+        </dd>
+
+        <dt>Uploaded At</dt>
+        <dd>{{ record.uploaded_at }}</dd>
+
+        <dt>SHA-256</dt>
+        <dd><code>{{ record.sha256 }}</code></dd>
+
+        <dt>File Integrity</dt>
+        <dd>
+            {% if integrity_status == 'OK' %}
+                <span class="badge badge-high">Integrity OK</span>
+            {% else %}
+                <span class="badge badge-low">Integrity {{ integrity_status }}</span>
+            {% endif %}
+        </dd>
+
+        <dt>Marks</dt>
+        <dd>{{ record.marks if record.marks is not none else "Pending" }}</dd>
+
+        <dt>Graded By</dt>
+        <dd>{{ record.graded_by_username or "—" }}</dd>
+
+        <dt>Remarks</dt>
+        <dd>
+            {% if record.remarks %}
+                {% if security_level == 'low' %}
+                    {# INTENTIONAL VULNERABILITY (LOW MODE ONLY): Stored XSS via |safe #}
+                    {{ record.remarks|safe }}
+                {% else %}
+                    {{ record.remarks }}
+                {% endif %}
+            {% else %}
+                <span class="muted-note">No remarks yet.</span>
+            {% endif %}
+        </dd>
+    </dl>
+
+    {% if preview_text is not none %}
+        <h2>Text Preview</h2>
+        <pre class="code-preview">{{ preview_text }}</pre>
+    {% endif %}
+</section>
+{% endblock %}

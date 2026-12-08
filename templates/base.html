@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SecureLab Records{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Security Level Banner (visible on EVERY page for clear screenshots) -->
+    {% if security_level == 'low' %}
+    <div class="level-banner level-low" role="status">
+        SECURITY LEVEL: LOW - VULNERABLE (LOCAL DEMO ONLY)
+    </div>
+    {% else %}
+    <div class="level-banner level-high" role="status">
+        SECURITY LEVEL: HIGH - HARDENED
+    </div>
+    {% endif %}
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{{ url_for('index') }}">SecureLab Records</a>
+            <nav class="nav-links">
+                <a href="{{ url_for('index') }}">Mode Select</a>
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('dashboard') }}">Dashboard ({{ current_user.username }}: {{ current_user.role }})</a>
+                    <a href="{{ url_for('change_password') }}">Change Password</a>
+                    <a href="{{ url_for('logout') }}">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">Login</a>
+                {% endif %}
+                {% block nav_links %}{% endblock %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-list">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            SecureLab Records &mdash; Educational Application Security Lab (Dummy Data Only)
+        </div>
+    </footer>
+</body>
+</html>

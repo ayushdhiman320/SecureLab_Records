@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - SecureLab Records{% endblock %}
+
+{% block nav_links %}
+    <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+    <a href="{{ url_for('admin_assignments') }}">Assignments</a>
+{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h1>User Management</h1>
+    <p class="subtitle">Create dummy users or enable/disable existing accounts.</p>
+
+    <h2>Create User</h2>
+    <form method="post" action="{{ url_for('admin_users') }}" class="form-stack" style="max-width: 460px; margin-bottom: 2rem;">
+        {% if security_level == 'high' %}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% endif %}
+
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" required placeholder="e.g. student5">
+        </div>
+
+        <div class="form-group">
+            <label for="full_name">Full Name (Dummy)</label>
+            <input id="full_name" name="full_name" type="text" required placeholder="e.g. Eli Student">
+        </div>
+
+        <div class="form-group">
+            <label for="role">Role</label>
+            <select id="role" name="role" required>
+                <option value="student">student</option>
+                <option value="faculty">faculty</option>
+                <option value="admin">admin</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Initial Password</label>
+            <input id="password" name="password" type="password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Create User</button>
+    </form>
+
+    <h2>All Users</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Full Name</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.id }}</td>
+                <td><code>{{ u.username }}</code></td>
+                <td>{{ u.full_name }}</td>
+                <td>{{ u.role }}</td>
+                <td>
+                    {% if u.active %}
+                        <span class="badge badge-high">Active</span>
+                    {% else %}
+                        <span class="badge badge-low">Disabled</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if u.id != current_user.id %}
+                    <form method="post" action="{{ url_for('admin_toggle_user', user_id=u.id) }}" style="display:inline;">
+                        {% if security_level == 'high' %}
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        {% endif %}
+                        <button type="submit" class="btn btn-secondary" style="padding: 0.25rem 0.6rem; font-size: 0.85rem;">
+                            {{ "Disable" if u.active else "Enable" }}
+                        </button>
+                    </form>
+                    {% else %}
+                        <span class="muted-note">(You)</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
